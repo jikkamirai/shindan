@@ -409,6 +409,40 @@ function goBack(){
   if(cur>0){cur--;renderQ();}
 }
 
+// ---- 診断結果をApps Script（スプレッドシート）へ自動送信 ----
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbymtX1vN3nSSIHZFbwQRFfXknqN6NjqGwrG2W7TC3Z5R85KmWnLc3lu733dcV2g4d3iUA/exec';
+
+function sendResultToServer(type, sc){
+  try{
+    const payload = {
+      age: document.getElementById('a-age').value,
+      gender: document.getElementById('a-gender').value,
+      marital: document.getElementById('a-marital').value,
+      children: document.getElementById('a-children').value,
+      sibling: document.getElementById('a-sibling').value,
+      area: document.getElementById('a-area').value,
+      distance: document.getElementById('a-dist').value,
+      status: document.getElementById('a-status').value,
+      typeName: type.name,
+      axis1: sc[0],
+      axis2: sc[1],
+      axis3: sc[2],
+      axis4: sc[3],
+      answers: answers,
+      name: ''
+    };
+    fetch(APPS_SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    });
+  }catch(e){
+    // 送信に失敗しても、診断結果の表示自体は止めない
+    console.error('診断結果の送信に失敗しました', e);
+  }
+}
+
 function calcResult(){
   const sc=[0,0,0,0];
   QS.forEach((q,i)=>{
@@ -450,6 +484,8 @@ function calcResult(){
   document.getElementById('r-detail').classList.remove('open');
   document.getElementById('r-detail').classList.add('collapsed');
   document.getElementById('r-more').textContent='続きを読む';
+
+  sendResultToServer(type, sc);
 
   show('s-result');
   setTimeout(()=>{
